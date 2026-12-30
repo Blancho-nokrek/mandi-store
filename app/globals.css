@@ -1,0 +1,82 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --sky-primary: #0EA5E9;
+  --sky-dark: #0284C7;
+  --sky-soft: #E0F2FE;
+  --page-bg: #F1F5F9;
+  --card-surface: #FFFFFF;
+  --card-border: #E2E8F0;
+  --flash-accent: #F97316;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--page-bg);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+@layer components {
+  .mandi-container {
+    @apply mx-auto w-full max-w-[1280px] px-3 sm:px-4 lg:px-6;
+  }
+
+  .mandi-card {
+    @apply rounded-xl border border-card-border bg-card-surface shadow-card;
+  }
+
+  .btn-sky {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-sky-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-sky-dark focus:outline-none focus:ring-2 focus:ring-sky-primary/40 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-sky-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-sky-primary bg-white px-4 py-2.5 text-sm font-semibold text-sky-primary transition-colors hover:bg-sky-soft focus:outline-none focus:ring-2 focus:ring-sky-primary/40 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-flash {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-flash-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-orange-600 focus:outline-none focus:ring-2 focus:ring-flash-accent/40 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .input-field {
+    @apply w-full rounded-lg border border-card-border bg-white px-3.5 py-2.5 text-sm text-ink-primary placeholder:text-slate-400 focus:border-sky-primary focus:outline-none focus:ring-2 focus:ring-sky-primary/20;
+  }
+}
+
+/* Custom thin scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #0ea5e9;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+}
