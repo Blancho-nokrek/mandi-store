@@ -65,7 +65,7 @@ function LoginFormContent() {
     getCallbackErrorMessage(callbackError)
   );
 
-  const handleGoogleSignIn = async () => {
+  const handleGoogleSignIn = () => {
     setFormError(null);
     if (!isSupabaseConfigured()) {
       setFormError("Supabase is not configured. Please add your environment variables first.");
@@ -73,33 +73,10 @@ function LoginFormContent() {
     }
 
     setGoogleLoading(true);
-    try {
-      const supabase = createClient();
-      const nextTarget = explicitRedirect ?? "/account";
-      const callbackUrl = `${window.location.origin}/auth/callback?next=${encodeURIComponent(
-        nextTarget
-      )}`;
-
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          redirectTo: callbackUrl,
-          queryParams: {
-            access_type: "offline",
-            prompt: "select_account",
-          },
-        },
-      });
-
-      if (error) {
-        setFormError(error.message);
-        showError("Google sign-in failed", error.message);
-        setGoogleLoading(false);
-      }
-    } catch {
-      setFormError("Could not start Google sign-in. Please try again.");
-      setGoogleLoading(false);
-    }
+    const nextQuery = explicitRedirect
+      ? `?next=${encodeURIComponent(explicitRedirect)}`
+      : "";
+    window.location.assign(`/api/auth/google${nextQuery}`);
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
