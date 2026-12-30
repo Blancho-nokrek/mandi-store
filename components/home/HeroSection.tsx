@@ -138,15 +138,21 @@ export function HeroSection({ categories, banners }: HeroSectionProps) {
                 <div className="absolute inset-0 bg-gradient-to-r from-sky-950/90 via-sky-900/70 to-sky-primary/25" />
 
                 {/* Banner Content */}
-                <div className="absolute inset-0 flex flex-col justify-center px-6 py-6 sm:px-10 md:max-w-[66%] lg:px-12">
+                <div className="absolute inset-0 flex flex-col justify-center px-5 py-5 sm:px-14 md:max-w-[72%] lg:px-16">
                   {banner.badge_text && (
-                    <span className="mb-2.5 inline-flex w-fit items-center rounded-full bg-flash-accent px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-white shadow-sm sm:text-xs">
+                    <span className="mb-2 inline-flex w-fit items-center rounded-full bg-flash-accent px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-white shadow-sm sm:mb-2.5 sm:text-xs">
                       {banner.badge_text}
                     </span>
                   )}
-                  <h1 className="text-xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl lg:text-4xl">
-                    {banner.title}
-                  </h1>
+                  {idx === 0 ? (
+                    <h1 className="text-lg font-extrabold leading-tight tracking-tight text-white sm:text-3xl lg:text-4xl">
+                      {banner.title}
+                    </h1>
+                  ) : (
+                    <h2 className="text-lg font-extrabold leading-tight tracking-tight text-white sm:text-3xl lg:text-4xl">
+                      {banner.title}
+                    </h2>
+                  )}
                   {banner.subtitle && (
                     <p className="mt-2 line-clamp-2 max-w-lg text-xs text-sky-soft sm:mt-3 sm:text-sm lg:text-base">
                       {banner.subtitle}
@@ -166,14 +172,14 @@ export function HeroSection({ categories, banners }: HeroSectionProps) {
             );
           })}
 
-          {/* Prev / Next Arrows */}
+          {/* Prev / Next Arrows (hidden on narrow mobile to avoid text overlap) */}
           {count > 1 && (
             <>
               <button
                 type="button"
                 onClick={goPrev}
                 aria-label="Previous slide"
-                className="absolute left-3 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-sm transition-colors hover:bg-sky-primary"
+                className="absolute left-3 top-1/2 z-20 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-sm transition-colors hover:bg-sky-primary sm:flex"
               >
                 <ChevronLeft className="h-5 w-5" />
               </button>
@@ -181,7 +187,7 @@ export function HeroSection({ categories, banners }: HeroSectionProps) {
                 type="button"
                 onClick={goNext}
                 aria-label="Next slide"
-                className="absolute right-3 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-sm transition-colors hover:bg-sky-primary"
+                className="absolute right-3 top-1/2 z-20 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-sm transition-colors hover:bg-sky-primary sm:flex"
               >
                 <ChevronRight className="h-5 w-5" />
               </button>

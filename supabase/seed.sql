@@ -5,14 +5,14 @@
 
 -- 1. STORE SETTINGS (Dynamic bKash/Nagad/Rocket, Delivery Fees & Support)
 INSERT INTO public.store_settings (key, value, category, label, is_public) VALUES
-  ('bkash_number', '01711-000101', 'payment', 'bKash Merchant / Personal Number', true),
-  ('nagad_number', '01711-000102', 'payment', 'Nagad Merchant / Personal Number', true),
-  ('rocket_number', '01711-000103', 'payment', 'Rocket DBBL Number', true),
+  ('bkash_number', '01711-247247', 'payment', 'bKash Merchant / Personal Number', true),
+  ('nagad_number', '01711-167167', 'payment', 'Nagad Merchant / Personal Number', true),
+  ('rocket_number', '01711-322322', 'payment', 'Rocket DBBL Number', true),
   ('delivery_fee_inside_dhaka', '70', 'delivery', 'Inside Dhaka Delivery Fee (BDT)', true),
   ('delivery_fee_outside_dhaka', '130', 'delivery', 'Outside Dhaka Delivery Fee (BDT)', true),
   ('free_delivery_threshold', '2500', 'delivery', 'Free Delivery Minimum Order (BDT)', true),
-  ('whatsapp_number', '+8801711000100', 'support', 'WhatsApp Support Number', true),
-  ('support_phone', '+880 9612-000111', 'support', 'Hotline Phone Number', true),
+  ('whatsapp_number', '+8801711247247', 'support', 'WhatsApp Support Number', true),
+  ('support_phone', '+880 9612-247365', 'support', 'Hotline Phone Number', true),
   ('support_email', 'support@mandistore.com.bd', 'support', 'Customer Support Email', true),
   ('facebook_url', 'https://facebook.com/mandistorebd', 'support', 'Official Facebook Page', true),
   ('store_address', 'House 24, Road 11, Banani, Dhaka-1213, Bangladesh', 'general', 'Head Office Address', true)
@@ -207,7 +207,7 @@ INSERT INTO public.products (
   'MS-GR-5001',
   'Bangla Organic',
   1350, 990, 120,
-  ARRAY['https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=900&q=80'],
+  ARRAY['https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?auto=format&fit=crop&w=900&q=80', 'https://images.unsplash.com/photo-1471943311424-646960669fbc?auto=format&fit=crop&w=900&q=80'],
   '[{"name":"Weight","options":[{"label":"500g Jar","value":"500g","price_delta":-450},{"label":"1kg Jar","value":"1kg","price_delta":0}]}]'::jsonb,
   false, NULL, true, true, 4.9, 268, 1240
 ),

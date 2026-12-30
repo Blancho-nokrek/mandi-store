@@ -117,7 +117,7 @@ function AccountPortalContent() {
           .order("is_default", { ascending: false })
           .order("created_at", { ascending: false }),
         supabase
-          .from("wishlist_items")
+          .from("wishlist")
           .select("*, product:products(*)")
           .eq("user_id", uid)
           .order("created_at", { ascending: false }),
@@ -131,13 +131,24 @@ function AccountPortalContent() {
         setAddrName((prev) => prev || prof.full_name || "");
         setAddrPhone((prev) => prev || prof.phone || "");
       } else {
+        const assignedRole = isAdminRole(null, email) ? "super_admin" : "customer";
+        if (email) {
+          await supabase.from("profiles").upsert(
+            {
+              id: uid,
+              email,
+              role: assignedRole,
+            },
+            { onConflict: "id" }
+          );
+        }
         setProfile({
           id: uid,
           email,
           full_name: null,
           phone: null,
           avatar_url: null,
-          role: "customer",
+          role: assignedRole,
           created_at: new Date().toISOString(),
         });
       }
@@ -334,7 +345,7 @@ function AccountPortalContent() {
   const handleRemoveWishlist = async (wishlistId: string) => {
     if (!userId) return;
     const supabase = createClient();
-    await supabase.from("wishlist_items").delete().eq("id", wishlistId).eq("user_id", userId);
+    await supabase.from("wishlist").delete().eq("id", wishlistId).eq("user_id", userId);
     setWishlist((prev) => prev.filter((w) => w.id !== wishlistId));
     info("Removed from wishlist");
   };
@@ -411,8 +422,21 @@ function AccountPortalContent() {
       },
     ];
 
+  const adminDenied = searchParams.get("admin_denied") === "1";
+
   return (
     <div className="mandi-container py-6 sm:py-8">
+      {adminDenied && !showAdminShortcut && (
+        <div className="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3.5 text-xs text-amber-900">
+          <p className="font-bold">Admin Dashboard Access Restricted</p>
+          <p className="mt-0.5 leading-relaxed">
+            You are currently signed in as <strong>{userEmail}</strong> (Customer). To open the
+            Admin Panel, sign out and sign in with your authorized Admin / Super Admin account, or
+            have the Super Admin grant your account Admin privileges at{" "}
+            <span className="font-mono">/admin/users</span>.
+          </p>
+        </div>
+      )}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-4">
         {/* Sidebar */}
         <aside className="lg:col-span-1">

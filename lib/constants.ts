@@ -29,14 +29,14 @@ export const THEME_COLORS = {
 } as const;
 
 export const DEFAULT_STORE_SETTINGS: StoreSettingsMap = {
-  bkash_number: "01700-000001",
-  nagad_number: "01700-000002",
-  rocket_number: "01700-000003",
+  bkash_number: "01711-247247",
+  nagad_number: "01711-167167",
+  rocket_number: "01711-322322",
   delivery_fee_inside_dhaka: 70,
   delivery_fee_outside_dhaka: 130,
   free_delivery_threshold: 2500,
-  whatsapp_number: "+8801700000000",
-  support_phone: "+880 9612-000111",
+  whatsapp_number: "+8801711247247",
+  support_phone: "+880 9612-247365",
   support_email: "support@mandistore.com.bd",
   facebook_url: "https://facebook.com/mandistorebd",
   store_address: "House 24, Road 11, Banani, Dhaka-1213, Bangladesh",

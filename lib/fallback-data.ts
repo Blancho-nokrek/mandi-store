@@ -1,4 +1,4 @@
-import type { Banner, Category, Product, Review } from "@/types/database";
+import type { Banner, Category, Coupon, Product, Review } from "@/types/database";
 
 export const FALLBACK_IMAGE_DATA_URL =
   "data:image/svg+xml;utf8," +
@@ -530,8 +530,8 @@ export const FALLBACK_PRODUCTS: Product[] = [
     discount_price: 980,
     stock: 90,
     images: [
-      "https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=800&q=80",
       "https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1471943311424-646960669fbc?auto=format&fit=crop&w=800&q=80",
     ],
     variants: [
       {
@@ -751,3 +751,79 @@ export const FALLBACK_REVIEWS: Review[] = [
     profile: { full_name: "Mahmudul Hasan", avatar_url: null },
   },
 ];
+
+export const FALLBACK_COUPONS: Coupon[] = [
+  {
+    id: "coupon-mandi10",
+    code: "MANDI10",
+    description: "10% off on orders above ৳1,000 (max ৳500)",
+    discount_type: "percentage",
+    discount_value: 10,
+    min_order_amount: 1000,
+    max_discount_amount: 500,
+    usage_limit: 1000,
+    used_count: 0,
+    expires_at: null,
+    is_active: true,
+    created_at: nowIso,
+  },
+  {
+    id: "coupon-sky200",
+    code: "SKY200",
+    description: "Flat ৳200 instant discount on orders above ৳2,000",
+    discount_type: "fixed",
+    discount_value: 200,
+    min_order_amount: 2000,
+    max_discount_amount: null,
+    usage_limit: 500,
+    used_count: 0,
+    expires_at: null,
+    is_active: true,
+    created_at: nowIso,
+  },
+  {
+    id: "coupon-welcome150",
+    code: "WELCOME150",
+    description: "Flat ৳150 off for new Mandi Store shoppers",
+    discount_type: "fixed",
+    discount_value: 150,
+    min_order_amount: 800,
+    max_discount_amount: null,
+    usage_limit: 2000,
+    used_count: 0,
+    expires_at: null,
+    is_active: true,
+    created_at: nowIso,
+  },
+];
+
+const CATEGORY_SLUG_ALIASES: Record<string, string[]> = {
+  electronics: ["electronics-gadgets"],
+  "electronics-gadgets": ["electronics"],
+  "home-kitchen": ["home-living"],
+  "home-living": ["home-kitchen"],
+  groceries: ["groceries-essentials"],
+  "groceries-essentials": ["groceries"],
+  "health-beauty": ["beauty-skincare"],
+  "beauty-skincare": ["health-beauty"],
+  computers: ["computing-gaming"],
+  "computing-gaming": ["computers"],
+};
+
+export function getCandidateCategorySlugs(slug: string): string[] {
+  const normalized = slug.trim().toLowerCase();
+  const aliases = CATEGORY_SLUG_ALIASES[normalized] ?? [];
+  return [normalized, ...aliases];
+}
+
+export function findCategoryBySlugOrAlias(
+  categories: Category[],
+  slug: string
+): Category | null {
+  const candidates = getCandidateCategorySlugs(slug);
+  for (const candidate of candidates) {
+    const found = categories.find((c) => c.slug.toLowerCase() === candidate);
+    if (found) return found;
+  }
+  return null;
+}

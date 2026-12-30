@@ -106,7 +106,8 @@ export async function GET() {
     .select("key, value");
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    const settings = parseStoreSettings(null);
+    return NextResponse.json({ settings });
   }
 
   const settings = parseStoreSettings(

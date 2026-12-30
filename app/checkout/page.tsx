@@ -57,6 +57,7 @@ interface MobileBankingMeta {
   accentText: string;
   badgeBg: string;
   ussdCode: string;
+  trxPlaceholder: string;
   accountKey: "bkash_number" | "nagad_number" | "rocket_number";
 }
 
@@ -69,6 +70,7 @@ const MOBILE_BANKING_META: Record<Exclude<PaymentMethod, "cod">, MobileBankingMe
     accentText: "text-[#E2136E]",
     badgeBg: "bg-[#E2136E] text-white",
     ussdCode: "*247#",
+    trxPlaceholder: "e.g. BKS8X92K4L",
     accountKey: "bkash_number",
   },
   nagad: {
@@ -79,6 +81,7 @@ const MOBILE_BANKING_META: Record<Exclude<PaymentMethod, "cod">, MobileBankingMe
     accentText: "text-[#F26522]",
     badgeBg: "bg-[#F26522] text-white",
     ussdCode: "*167#",
+    trxPlaceholder: "e.g. NGD7M41P9Q",
     accountKey: "nagad_number",
   },
   rocket: {
@@ -89,6 +92,7 @@ const MOBILE_BANKING_META: Record<Exclude<PaymentMethod, "cod">, MobileBankingMe
     accentText: "text-[#8C3494]",
     badgeBg: "bg-[#8C3494] text-white",
     ussdCode: "*322#",
+    trxPlaceholder: "e.g. RKT5T83W2N",
     accountKey: "rocket_number",
   },
 };
@@ -980,7 +984,7 @@ export default function CheckoutPage() {
                             required
                             value={trxId}
                             onChange={(e) => setTrxId(e.target.value.toUpperCase())}
-                            placeholder="e.g. BKS8X92K4L"
+                            placeholder={meta.trxPlaceholder}
                             className="input-field bg-white font-mono uppercase"
                           />
                         </div>

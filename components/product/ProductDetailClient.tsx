@@ -164,7 +164,7 @@ export function ProductDetailClient({
 
     if (!user) {
       info("Sign in required", "Please log in to save items to your wishlist.");
-      router.push(`/auth/login?next=/products/${product.slug}`);
+      router.push(`/login?redirect=${encodeURIComponent(`/products/${product.slug}`)}`);
       return;
     }
 
@@ -224,7 +224,7 @@ export function ProductDetailClient({
 
     if (!user) {
       info("Sign in required", "Please log in to submit a product review.");
-      router.push(`/auth/login?next=/products/${product.slug}`);
+      router.push(`/login?redirect=${encodeURIComponent(`/products/${product.slug}`)}`);
       return;
     }
 

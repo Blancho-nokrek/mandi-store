@@ -11,7 +11,8 @@ function isSupabaseEnvReady(): boolean {
     url === "https://placeholder.supabase.co" ||
     url.includes("your-project") ||
     anonKey === "placeholder-anon-key" ||
-    anonKey.includes("your-anon-key")
+    anonKey.includes("your-anon-key") ||
+    anonKey.includes("your-supabase-anon-key")
   ) {
     return false;
   }
@@ -20,8 +21,16 @@ function isSupabaseEnvReady(): boolean {
 }
 
 export async function middleware(request: NextRequest) {
-  const { pathname, search } = request.nextUrl;
+  const { pathname, search, searchParams } = request.nextUrl;
   const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
+
+  // Forward Supabase auth ?code= redirects that land on root "/" directly to /auth/callback
+  const authCode = searchParams.get("code");
+  if (authCode && pathname !== "/auth/callback") {
+    const callbackUrl = request.nextUrl.clone();
+    callbackUrl.pathname = "/auth/callback";
+    return NextResponse.redirect(callbackUrl);
+  }
 
   if (!isSupabaseEnvReady()) {
     if (isAdminRoute) {
@@ -80,13 +89,13 @@ export async function middleware(request: NextRequest) {
         .from("profiles")
         .select("role")
         .eq("id", user.id)
-        .single();
+        .maybeSingle();
 
       if (!isAdminRole(profile?.role, user.email)) {
-        const homeUrl = request.nextUrl.clone();
-        homeUrl.pathname = "/";
-        homeUrl.search = "";
-        return NextResponse.redirect(homeUrl);
+        const accountUrl = request.nextUrl.clone();
+        accountUrl.pathname = "/account";
+        accountUrl.search = "?admin_denied=1";
+        return NextResponse.redirect(accountUrl);
       }
     }
   }

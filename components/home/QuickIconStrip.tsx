@@ -50,7 +50,7 @@ export function QuickIconStrip() {
             <Link
               key={item.label}
               href={item.href}
-              className="group flex items-center gap-3 rounded-xl border border-card-border bg-card-surface p-3 shadow-card transition-all hover:-translate-y-0.5 hover:border-sky-primary/50 hover:shadow-card-hover sm:flex-col sm:justify-center sm:py-4 sm:text-center"
+              className="group flex items-center gap-3 rounded-xl border border-card-border bg-card-surface p-3 shadow-card transition-all last:col-span-2 hover:-translate-y-0.5 hover:border-sky-primary/50 hover:shadow-card-hover sm:flex-col sm:justify-center sm:py-4 sm:text-center sm:last:col-span-1"
             >
               <div
                 className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors sm:h-11 sm:w-11 ${item.bgClass}`}

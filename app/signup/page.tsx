@@ -2,7 +2,7 @@
 
 import React, { Suspense, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import {
   ArrowRight,
   CheckCircle2,
@@ -17,21 +17,22 @@ import {
 import { StorefrontShell } from "@/components/layout/StorefrontShell";
 import { useToast } from "@/components/providers/ToastProvider";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
-import { SITE_NAME } from "@/lib/constants";
+import { isSuperAdminEmail, SITE_NAME } from "@/lib/constants";
 
 const BD_PHONE_REGEX = /^01[3-9]\d{8}$/;
 
-function sanitizeRedirect(raw: string | null): string {
-  if (!raw) return "/account";
-  return raw.startsWith("/") && !raw.startsWith("//") ? raw : "/account";
+function sanitizeRedirect(raw: string | null): string | null {
+  if (!raw) return null;
+  return raw.startsWith("/") && !raw.startsWith("//") ? raw : null;
 }
 
 function SignupFormContent() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const { success, error: showError } = useToast();
 
-  const redirectTo = sanitizeRedirect(searchParams.get("redirect"));
+  const explicitRedirect = sanitizeRedirect(
+    searchParams.get("redirect") ?? searchParams.get("next")
+  );
 
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
@@ -48,6 +49,8 @@ function SignupFormContent() {
     setFormError(null);
 
     const cleanedPhone = phone.replace(/[\s-]/g, "");
+    const normalizedEmail = email.trim();
+
     if (!fullName.trim() || fullName.trim().length < 2) {
       setFormError("Please enter your full name.");
       return;
@@ -56,7 +59,7 @@ function SignupFormContent() {
       setFormError("Please enter a valid 11-digit Bangladesh mobile number (01XXXXXXXXX).");
       return;
     }
-    if (!email.trim()) {
+    if (!normalizedEmail) {
       setFormError("Please enter a valid email address.");
       return;
     }
@@ -76,12 +79,14 @@ function SignupFormContent() {
     setSubmitting(true);
     try {
       const supabase = createClient();
+      const superAdmin = isSuperAdminEmail(normalizedEmail);
+      const targetAfterAuth = explicitRedirect ?? (superAdmin ? "/admin" : "/account");
       const callbackUrl = `${window.location.origin}/auth/callback?next=${encodeURIComponent(
-        redirectTo
+        targetAfterAuth
       )}`;
 
       const { data, error } = await supabase.auth.signUp({
-        email: email.trim(),
+        email: normalizedEmail,
         password,
         options: {
           emailRedirectTo: callbackUrl,
@@ -99,17 +104,19 @@ function SignupFormContent() {
       }
 
       if (data.session && data.user) {
-        await supabase
-          .from("profiles")
-          .update({
+        await supabase.from("profiles").upsert(
+          {
+            id: data.user.id,
+            email: normalizedEmail,
             full_name: fullName.trim(),
             phone: cleanedPhone || null,
-          })
-          .eq("id", data.user.id);
+            role: superAdmin ? "super_admin" : "customer",
+          },
+          { onConflict: "id" }
+        );
 
         success("Account created!", `Welcome to ${SITE_NAME}!`);
-        router.push(redirectTo);
-        router.refresh();
+        window.location.assign(targetAfterAuth);
       } else {
         setVerificationSent(true);
         success("Verification email sent", "Check your inbox to confirm your account.");
@@ -135,7 +142,14 @@ function SignupFormContent() {
             activate your {SITE_NAME} account.
           </p>
           <div className="mt-6 flex flex-col gap-2.5">
-            <Link href="/login" className="btn-sky w-full py-2.5">
+            <Link
+              href={
+                explicitRedirect
+                  ? `/login?redirect=${encodeURIComponent(explicitRedirect)}`
+                  : "/login"
+              }
+              className="btn-sky w-full py-2.5"
+            >
               Go to Sign In
             </Link>
             <Link href="/" className="btn-sky-outline w-full py-2.5">
@@ -296,8 +310,8 @@ function SignupFormContent() {
               Already have an account?{" "}
               <Link
                 href={
-                  redirectTo !== "/account"
-                    ? `/login?redirect=${encodeURIComponent(redirectTo)}`
+                  explicitRedirect
+                    ? `/login?redirect=${encodeURIComponent(explicitRedirect)}`
                     : "/login"
                 }
                 className="font-semibold text-sky-primary hover:text-sky-dark hover:underline"

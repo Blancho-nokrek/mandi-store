@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   SlidersHorizontal,
@@ -70,6 +70,24 @@ export function ProductCatalogClient({
   const [freeDeliveryOnly, setFreeDeliveryOnly] = useState(initialFreeDelivery);
   const [sortBy, setSortBy] = useState<SortOption>(normalizeSort(initialSort));
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+
+  // Sync filter state when URL query parameters change (e.g., Header live search or Quick Strip links)
+  useEffect(() => {
+    setSearchQuery(initialQuery);
+    setSelectedCategory(
+      lockedCategory ? lockedCategory.slug : initialCategorySlug
+    );
+    setFlashOnly(initialFlashOnly);
+    setFreeDeliveryOnly(initialFreeDelivery);
+    setSortBy(normalizeSort(initialSort));
+  }, [
+    initialQuery,
+    initialCategorySlug,
+    initialFlashOnly,
+    initialFreeDelivery,
+    initialSort,
+    lockedCategory,
+  ]);
 
   const freeThreshold = DEFAULT_STORE_SETTINGS.free_delivery_threshold;
 

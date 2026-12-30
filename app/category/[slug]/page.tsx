@@ -2,12 +2,17 @@ import React from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
-import { FALLBACK_CATEGORIES, FALLBACK_PRODUCTS } from "@/lib/fallback-data";
+import {
+  FALLBACK_CATEGORIES,
+  FALLBACK_PRODUCTS,
+  findCategoryBySlugOrAlias,
+  getCandidateCategorySlugs,
+} from "@/lib/fallback-data";
 import type { Category, Product } from "@/types/database";
 import { StorefrontShell } from "@/components/layout/StorefrontShell";
 import { ProductCatalogClient } from "@/components/product/ProductCatalogClient";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 interface CategoryPageProps {
   params: Promise<{ slug: string }>;
@@ -26,12 +31,15 @@ async function loadCategoryData(slug: string): Promise<{
   categories: Category[];
   products: Product[];
 }> {
+  const candidateSlugs = getCandidateCategorySlugs(slug);
+
   if (!isSupabaseConfigured()) {
-    const category = FALLBACK_CATEGORIES.find((c) => c.slug === slug) ?? null;
+    const category = findCategoryBySlugOrAlias(FALLBACK_CATEGORIES, slug);
     const products = category
       ? FALLBACK_PRODUCTS.filter(
           (p) =>
-            p.category?.slug === slug || p.category_id === category.id
+            candidateSlugs.includes((p.category?.slug ?? "").toLowerCase()) ||
+            p.category_id === category.id
         )
       : [];
     return {
@@ -47,8 +55,9 @@ async function loadCategoryData(slug: string): Promise<{
       supabase
         .from("categories")
         .select("*")
-        .eq("slug", slug)
+        .in("slug", candidateSlugs)
         .eq("is_active", true)
+        .limit(1)
         .maybeSingle(),
       supabase
         .from("categories")
@@ -57,15 +66,18 @@ async function loadCategoryData(slug: string): Promise<{
         .order("sort_order", { ascending: true }),
     ]);
 
-    const categories =
-      !allCatsRes.error && allCatsRes.data && allCatsRes.data.length > 0
-        ? (allCatsRes.data as Category[])
-        : FALLBACK_CATEGORIES;
+    const hasDbCategories =
+      !allCatsRes.error && Boolean(allCatsRes.data && allCatsRes.data.length > 0);
+    const categories = hasDbCategories
+      ? (allCatsRes.data as Category[])
+      : FALLBACK_CATEGORIES;
 
     const category =
       !catRes.error && catRes.data
         ? (catRes.data as Category)
-        : FALLBACK_CATEGORIES.find((c) => c.slug === slug) ?? null;
+        : !hasDbCategories
+        ? findCategoryBySlugOrAlias(FALLBACK_CATEGORIES, slug)
+        : findCategoryBySlugOrAlias(categories, slug);
 
     if (!category) {
       return { category: null, categories, products: [] };
@@ -80,20 +92,27 @@ async function loadCategoryData(slug: string): Promise<{
       .limit(100);
 
     const fallbackMatches = FALLBACK_PRODUCTS.filter(
-      (p) => p.category?.slug === slug || p.category_id === category.id
+      (p) =>
+        candidateSlugs.includes((p.category?.slug ?? "").toLowerCase()) ||
+        p.category?.slug === category.slug ||
+        p.category_id === category.id
     );
 
     const products =
       !prodError && prodData && prodData.length > 0
         ? (prodData as Product[])
-        : fallbackMatches;
+        : !hasDbCategories
+        ? fallbackMatches
+        : [];
 
     return { category, categories, products };
   } catch {
-    const category = FALLBACK_CATEGORIES.find((c) => c.slug === slug) ?? null;
+    const category = findCategoryBySlugOrAlias(FALLBACK_CATEGORIES, slug);
     const products = category
       ? FALLBACK_PRODUCTS.filter(
-          (p) => p.category?.slug === slug || p.category_id === category.id
+          (p) =>
+            candidateSlugs.includes((p.category?.slug ?? "").toLowerCase()) ||
+            p.category_id === category.id
         )
       : [];
     return { category, categories: FALLBACK_CATEGORIES, products };

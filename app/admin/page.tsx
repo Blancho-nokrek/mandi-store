@@ -25,6 +25,7 @@ import {
   RevenueChart,
   type RevenueDataPoint,
 } from "@/components/admin/RevenueChart";
+import { DatabaseSetupBanner } from "@/components/admin/DatabaseSetupBanner";
 
 export const dynamic = "force-dynamic";
 
@@ -93,25 +94,45 @@ export default async function AdminOverviewPage() {
   let orders: Order[] = [];
   let lowStockProducts: Product[] = [];
   let totalCustomers = 0;
+  let schemaMissing = false;
+  let catalogEmpty = false;
+
+  const rawSupabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ?? "";
+  const refMatch = rawSupabaseUrl.match(/^https:\/\/([a-z0-9-]+)\.supabase\.co/i);
+  const supabaseProjectRef = refMatch ? refMatch[1] : null;
 
   if (isSupabaseConfigured()) {
     const supabase = await createClient();
     const db = createAdminClient() ?? supabase;
 
-    const [ordersRes, customersRes, lowStockRes] = await Promise.all([
-      db
-        .from("orders")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(500),
-      db.from("profiles").select("id", { count: "exact", head: true }),
-      db
-        .from("products")
-        .select("*")
-        .lte("stock", 5)
-        .order("stock", { ascending: true })
-        .limit(8),
-    ]);
+    const [ordersRes, customersRes, lowStockRes, productCountRes] =
+      await Promise.all([
+        db
+          .from("orders")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .limit(500),
+        db.from("profiles").select("id", { count: "exact", head: true }),
+        db
+          .from("products")
+          .select("*")
+          .lte("stock", 5)
+          .order("stock", { ascending: true })
+          .limit(8),
+        db.from("products").select("id", { count: "exact", head: true }),
+      ]);
+
+    if (
+      productCountRes.error &&
+      (productCountRes.error.code === "42P01" ||
+        productCountRes.error.code === "PGRST205" ||
+        productCountRes.error.message.toLowerCase().includes("does not exist") ||
+        productCountRes.error.message.toLowerCase().includes("schema cache"))
+    ) {
+      schemaMissing = true;
+    } else if ((productCountRes.count ?? 0) === 0) {
+      catalogEmpty = true;
+    }
 
     orders = (ordersRes.data as Order[] | null) ?? [];
     totalCustomers = customersRes.count ?? 0;
@@ -176,6 +197,12 @@ export default async function AdminOverviewPage() {
 
   return (
     <div className="space-y-6">
+      <DatabaseSetupBanner
+        schemaMissing={schemaMissing}
+        catalogEmpty={catalogEmpty}
+        supabaseProjectRef={supabaseProjectRef}
+      />
+
       {/* KPI Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {kpis.map((kpi) => {

@@ -30,7 +30,11 @@ export function MobileBottomNav() {
       href: "/account",
       label: "Account",
       icon: User,
-      active: pathname.startsWith("/account") || pathname.startsWith("/auth"),
+      active:
+        pathname.startsWith("/account") ||
+        pathname.startsWith("/login") ||
+        pathname.startsWith("/signup") ||
+        pathname.startsWith("/auth"),
     },
   ];
 

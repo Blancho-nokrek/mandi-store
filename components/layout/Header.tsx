@@ -48,6 +48,7 @@ export function Header() {
   const [searching, setSearching] = useState(false);
 
   const searchContainerRef = useRef<HTMLDivElement | null>(null);
+  const mobileSearchContainerRef = useRef<HTMLDivElement | null>(null);
   const accountMenuRef = useRef<HTMLDivElement | null>(null);
 
   // Load authenticated user + profile
@@ -105,10 +106,13 @@ export function Header() {
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as Node;
-      if (
-        searchContainerRef.current &&
-        !searchContainerRef.current.contains(target)
-      ) {
+      const insideDesktopSearch =
+        searchContainerRef.current && searchContainerRef.current.contains(target);
+      const insideMobileSearch =
+        mobileSearchContainerRef.current &&
+        mobileSearchContainerRef.current.contains(target);
+
+      if (!insideDesktopSearch && !insideMobileSearch) {
         setSearchFocused(false);
       }
       if (
@@ -212,6 +216,73 @@ export function Header() {
     user?.email?.split("@")[0] ||
     "Account";
 
+  const renderSearchDropdown = () => {
+    if (!searchFocused || query.trim().length < 2) return null;
+    return (
+      <div className="absolute left-0 right-0 top-full z-50 mt-1.5 overflow-hidden rounded-xl border border-card-border bg-white text-ink-primary shadow-xl">
+        {searching ? (
+          <div className="px-4 py-4 text-center text-xs text-ink-secondary">
+            Searching Mandi Store...
+          </div>
+        ) : suggestions.length > 0 ? (
+          <div>
+            <ul className="divide-y divide-slate-100">
+              {suggestions.map((product) => {
+                const effectivePrice = getEffectivePrice(
+                  product.price,
+                  product.discount_price
+                );
+                return (
+                  <li key={product.id}>
+                    <Link
+                      href={`/products/${product.slug}`}
+                      onClick={() => setSearchFocused(false)}
+                      className="flex items-center gap-3 px-3.5 py-2.5 transition-colors hover:bg-sky-soft/50"
+                    >
+                      <img
+                        src={getSafeImageUrl(product.images)}
+                        alt={product.name}
+                        className="h-11 w-11 shrink-0 rounded-lg border border-slate-100 object-cover"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium text-ink-primary">
+                          {product.name}
+                        </p>
+                        <div className="mt-0.5 flex items-center gap-2">
+                          <span className="text-xs font-bold text-sky-dark">
+                            {formatBDT(effectivePrice)}
+                          </span>
+                          {product.discount_price &&
+                            product.discount_price < product.price && (
+                              <span className="text-[11px] text-slate-400 line-through">
+                                {formatBDT(product.price)}
+                              </span>
+                            )}
+                        </div>
+                      </div>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+            <button
+              type="button"
+              onClick={handleSearchSubmit}
+              className="flex w-full items-center justify-center gap-1.5 border-t border-slate-100 bg-slate-50 px-4 py-2.5 text-xs font-semibold text-sky-dark hover:bg-sky-soft"
+            >
+              <Search className="h-3.5 w-3.5" />
+              See all results for &ldquo;{query.trim()}&rdquo;
+            </button>
+          </div>
+        ) : (
+          <div className="px-4 py-5 text-center text-xs text-ink-secondary">
+            No matching products found for &ldquo;{query.trim()}&rdquo;.
+          </div>
+        )}
+      </div>
+    );
+  };
+
   return (
     <header className="no-print sticky top-0 z-50 w-full shadow-sm">
       {/* Top utility announcement bar */}
@@ -256,45 +327,47 @@ export function Header() {
 
       {/* Main Sky Blue Navigation Bar */}
       <div className="bg-sky-primary text-white">
-        <div className="mandi-container flex h-16 items-center gap-3 sm:h-[70px] sm:gap-5">
-          {/* Mobile menu toggle */}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/15 text-white hover:bg-white/25 md:hidden"
-            aria-label="Toggle navigation menu"
-          >
-            {mobileMenuOpen ? (
-              <X className="h-5 w-5" />
-            ) : (
-              <Menu className="h-5 w-5" />
-            )}
-          </button>
+        <div className="mandi-container flex h-14 items-center justify-between gap-2.5 sm:h-[70px] sm:gap-5">
+          <div className="flex items-center gap-2.5">
+            {/* Mobile menu toggle */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/15 text-white hover:bg-white/25 md:hidden"
+              aria-label="Toggle navigation menu"
+            >
+              {mobileMenuOpen ? (
+                <X className="h-5 w-5" />
+              ) : (
+                <Menu className="h-5 w-5" />
+              )}
+            </button>
 
-          {/* Brand Logo */}
-          <Link
-            href="/"
-            className="group flex shrink-0 items-center gap-2 focus:outline-none"
-          >
-            <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-white text-sky-primary shadow-sm transition-transform group-hover:scale-105 sm:h-10 sm:w-10">
-              <ShoppingBag className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2.4} />
-              <Sparkles
-                className="absolute -right-1 -top-1 h-3.5 w-3.5 text-flash-accent"
-                fill="currentColor"
-              />
-            </div>
-            <div className="flex flex-col leading-none">
-              <span className="text-lg font-extrabold tracking-tight text-white sm:text-xl">
-                {SITE_NAME}
-              </span>
-              <span className="hidden text-[10px] font-medium tracking-wide text-sky-soft sm:block">
-                BANGLADESH
-              </span>
-            </div>
-          </Link>
+            {/* Brand Logo */}
+            <Link
+              href="/"
+              className="group flex shrink-0 items-center gap-2 focus:outline-none"
+            >
+              <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-white text-sky-primary shadow-sm transition-transform group-hover:scale-105 sm:h-10 sm:w-10">
+                <ShoppingBag className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2.4} />
+                <Sparkles
+                  className="absolute -right-1 -top-1 h-3.5 w-3.5 text-flash-accent"
+                  fill="currentColor"
+                />
+              </div>
+              <div className="flex flex-col leading-none">
+                <span className="text-lg font-extrabold tracking-tight text-white sm:text-xl">
+                  {SITE_NAME}
+                </span>
+                <span className="hidden text-[10px] font-medium tracking-wide text-sky-soft sm:block">
+                  BANGLADESH
+                </span>
+              </div>
+            </Link>
+          </div>
 
-          {/* Live Search Bar */}
-          <div ref={searchContainerRef} className="relative flex-1">
+          {/* Desktop/Tablet Live Search Bar (sm and up) */}
+          <div ref={searchContainerRef} className="relative hidden flex-1 sm:block">
             <form onSubmit={handleSearchSubmit} className="relative flex w-full">
               <input
                 type="search"
@@ -313,75 +386,31 @@ export function Header() {
                 <Search className="h-4 w-4 sm:h-5 sm:w-5" />
               </button>
             </form>
-
-            {/* Live Search Dropdown */}
-            {searchFocused && query.trim().length >= 2 && (
-              <div className="absolute left-0 right-0 top-full z-50 mt-1.5 overflow-hidden rounded-xl border border-card-border bg-white text-ink-primary shadow-xl">
-                {searching ? (
-                  <div className="px-4 py-4 text-center text-xs text-ink-secondary">
-                    Searching Mandi Store...
-                  </div>
-                ) : suggestions.length > 0 ? (
-                  <div>
-                    <ul className="divide-y divide-slate-100">
-                      {suggestions.map((product) => {
-                        const effectivePrice = getEffectivePrice(
-                          product.price,
-                          product.discount_price
-                        );
-                        return (
-                          <li key={product.id}>
-                            <Link
-                              href={`/products/${product.slug}`}
-                              onClick={() => setSearchFocused(false)}
-                              className="flex items-center gap-3 px-3.5 py-2.5 transition-colors hover:bg-sky-soft/50"
-                            >
-                              <img
-                                src={getSafeImageUrl(product.images)}
-                                alt={product.name}
-                                className="h-11 w-11 shrink-0 rounded-lg border border-slate-100 object-cover"
-                              />
-                              <div className="min-w-0 flex-1">
-                                <p className="truncate text-sm font-medium text-ink-primary">
-                                  {product.name}
-                                </p>
-                                <div className="mt-0.5 flex items-center gap-2">
-                                  <span className="text-xs font-bold text-sky-dark">
-                                    {formatBDT(effectivePrice)}
-                                  </span>
-                                  {product.discount_price &&
-                                    product.discount_price < product.price && (
-                                      <span className="text-[11px] text-slate-400 line-through">
-                                        {formatBDT(product.price)}
-                                      </span>
-                                    )}
-                                </div>
-                              </div>
-                            </Link>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                    <button
-                      type="button"
-                      onClick={handleSearchSubmit}
-                      className="flex w-full items-center justify-center gap-1.5 border-t border-slate-100 bg-slate-50 px-4 py-2.5 text-xs font-semibold text-sky-dark hover:bg-sky-soft"
-                    >
-                      <Search className="h-3.5 w-3.5" />
-                      See all results for &ldquo;{query.trim()}&rdquo;
-                    </button>
-                  </div>
-                ) : (
-                  <div className="px-4 py-5 text-center text-xs text-ink-secondary">
-                    No matching products found for &ldquo;{query.trim()}&rdquo;.
-                  </div>
-                )}
-              </div>
-            )}
+            {renderSearchDropdown()}
           </div>
 
           {/* Right Action Icons */}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+            {/* Quick Mobile/Tablet Admin Badge or Login button */}
+            {showAdminLink ? (
+              <Link
+                href="/admin"
+                className="inline-flex h-9 items-center gap-1 rounded-lg bg-white px-2.5 text-xs font-bold text-sky-dark shadow-sm transition-colors hover:bg-sky-soft md:hidden"
+              >
+                <ShieldCheck className="h-3.5 w-3.5" />
+                Admin
+              </Link>
+            ) : (
+              !user && (
+                <Link
+                  href="/login"
+                  className="inline-flex h-9 items-center rounded-lg bg-white/15 px-2.5 text-xs font-semibold text-white transition-colors hover:bg-white/25 md:hidden"
+                >
+                  Login
+                </Link>
+              )
+            )}
+
             {/* Wishlist */}
             <Link
               href="/account?tab=wishlist"
@@ -395,7 +424,7 @@ export function Header() {
             {/* Cart with live badge */}
             <Link
               href="/cart"
-              className="relative inline-flex h-10 items-center gap-1.5 rounded-lg px-2.5 text-white transition-colors hover:bg-white/15"
+              className="relative inline-flex h-10 items-center gap-1.5 rounded-lg px-2 text-white transition-colors hover:bg-white/15 sm:px-2.5"
               aria-label={`Shopping cart with ${itemCount} items`}
             >
               <div className="relative">
@@ -411,7 +440,7 @@ export function Header() {
               </span>
             </Link>
 
-            {/* Account Dropdown / Auth Buttons */}
+            {/* Account Dropdown / Auth Buttons (md and up) */}
             <div ref={accountMenuRef} className="relative hidden md:block">
               {user ? (
                 <>
@@ -487,13 +516,13 @@ export function Header() {
               ) : (
                 <div className="flex items-center gap-1.5">
                   <Link
-                    href="/auth/login"
+                    href="/login"
                     className="rounded-lg px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/15"
                   >
                     Login
                   </Link>
                   <Link
-                    href="/auth/signup"
+                    href="/signup"
                     className="rounded-lg bg-white px-3.5 py-2 text-sm font-bold text-sky-dark shadow-sm transition-colors hover:bg-sky-soft"
                   >
                     Sign Up
@@ -502,6 +531,32 @@ export function Header() {
               )}
             </div>
           </div>
+        </div>
+
+        {/* Dedicated Full-Width Mobile Search Row (< sm) */}
+        <div
+          ref={mobileSearchContainerRef}
+          className="mandi-container relative pb-2.5 sm:hidden"
+        >
+          <form onSubmit={handleSearchSubmit} className="relative flex w-full">
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onFocus={() => setSearchFocused(true)}
+              placeholder="Search in Mandi Store..."
+              aria-label="Search in Mandi Store"
+              className="h-10 w-full rounded-lg border-0 bg-white pl-3.5 pr-11 text-sm text-ink-primary placeholder:text-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-sky-soft"
+            />
+            <button
+              type="submit"
+              aria-label="Search"
+              className="absolute right-1 top-1 flex h-8 w-9 items-center justify-center rounded-md bg-flash-accent text-white transition-colors hover:bg-orange-600"
+            >
+              <Search className="h-4 w-4" />
+            </button>
+          </form>
+          {renderSearchDropdown()}
         </div>
 
         {/* Mobile Drawer */}
@@ -563,14 +618,14 @@ export function Header() {
               ) : (
                 <div className="grid grid-cols-2 gap-2 pt-1">
                   <Link
-                    href="/auth/login"
+                    href="/login"
                     onClick={() => setMobileMenuOpen(false)}
                     className="rounded-lg border border-white/30 py-2 text-center font-semibold"
                   >
                     Login
                   </Link>
                   <Link
-                    href="/auth/signup"
+                    href="/signup"
                     onClick={() => setMobileMenuOpen(false)}
                     className="rounded-lg bg-white py-2 text-center font-bold text-sky-dark"
                   >

@@ -329,6 +329,29 @@ CREATE TRIGGER on_auth_user_created
   FOR EACH ROW
   EXECUTE FUNCTION public.handle_new_user();
 
+-- Backfill any pre-existing auth.users rows into public.profiles
+INSERT INTO public.profiles (id, email, full_name, phone, avatar_url, role)
+SELECT
+  u.id,
+  u.email,
+  COALESCE(u.raw_user_meta_data ->> 'full_name', u.raw_user_meta_data ->> 'name'),
+  u.raw_user_meta_data ->> 'phone',
+  u.raw_user_meta_data ->> 'avatar_url',
+  CASE
+    WHEN LOWER(COALESCE(u.email, '')) = 'blanchonokreksk@gmail.com' THEN 'super_admin'
+    ELSE 'customer'
+  END
+FROM auth.users u
+WHERE u.email IS NOT NULL
+ON CONFLICT (id) DO UPDATE
+SET
+  email = EXCLUDED.email,
+  role = CASE
+    WHEN LOWER(EXCLUDED.email) = 'blanchonokreksk@gmail.com' THEN 'super_admin'
+    ELSE public.profiles.role
+  END,
+  updated_at = NOW();
+
 -- 4.3 Safeguard Trigger: Protect Super Admin from deletion or role downgrade
 CREATE OR REPLACE FUNCTION public.protect_super_admin()
 RETURNS TRIGGER
@@ -452,6 +475,21 @@ CREATE POLICY "profiles_select_own"
   ON public.profiles FOR SELECT
   TO authenticated
   USING ((SELECT auth.uid()) = id);
+
+DROP POLICY IF EXISTS "profiles_insert_own" ON public.profiles;
+CREATE POLICY "profiles_insert_own"
+  ON public.profiles FOR INSERT
+  TO authenticated
+  WITH CHECK (
+    (SELECT auth.uid()) = id
+    AND (
+      role = 'customer'
+      OR (
+        role = 'super_admin'
+        AND LOWER(COALESCE((SELECT auth.jwt()) ->> 'email', '')) = 'blanchonokreksk@gmail.com'
+      )
+    )
+  );
 
 DROP POLICY IF EXISTS "profiles_update_own" ON public.profiles;
 CREATE POLICY "profiles_update_own"
@@ -626,10 +664,13 @@ CREATE POLICY "orders_select_own"
   USING ((SELECT auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS "orders_insert_own" ON public.orders;
-CREATE POLICY "orders_insert_own"
+DROP POLICY IF EXISTS "orders_insert_checkout" ON public.orders;
+CREATE POLICY "orders_insert_checkout"
   ON public.orders FOR INSERT
-  TO authenticated
-  WITH CHECK ((SELECT auth.uid()) = user_id);
+  TO anon, authenticated
+  WITH CHECK (
+    user_id IS NULL OR user_id = (SELECT auth.uid())
+  );
 
 DROP POLICY IF EXISTS "orders_admin_all" ON public.orders;
 CREATE POLICY "orders_admin_all"
@@ -653,17 +694,11 @@ CREATE POLICY "order_items_select_own"
   );
 
 DROP POLICY IF EXISTS "order_items_insert_own" ON public.order_items;
-CREATE POLICY "order_items_insert_own"
+DROP POLICY IF EXISTS "order_items_insert_checkout" ON public.order_items;
+CREATE POLICY "order_items_insert_checkout"
   ON public.order_items FOR INSERT
-  TO authenticated
-  WITH CHECK (
-    EXISTS (
-      SELECT 1
-      FROM public.orders o
-      WHERE o.id = order_id
-        AND o.user_id = (SELECT auth.uid())
-    )
-  );
+  TO anon, authenticated
+  WITH CHECK (order_id IS NOT NULL);
 
 DROP POLICY IF EXISTS "order_items_admin_all" ON public.order_items;
 CREATE POLICY "order_items_admin_all"
