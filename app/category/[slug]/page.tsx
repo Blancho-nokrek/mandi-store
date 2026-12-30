@@ -125,7 +125,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const { category } = await loadCategoryData(slug);
   if (!category) {
-    return { title: "Category Not Found" };
+    notFound();
   }
   return {
     title: category.name,

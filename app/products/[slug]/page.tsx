@@ -101,7 +101,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const { product } = await loadProductDetail(slug);
   if (!product) {
-    return { title: "Product Not Found" };
+    notFound();
   }
   const price = formatBDT(
     getEffectivePrice(product.price, product.discount_price)
