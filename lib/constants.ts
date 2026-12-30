@@ -29,8 +29,8 @@ export const THEME_COLORS = {
 } as const;
 
 export const DEFAULT_STORE_SETTINGS: StoreSettingsMap = {
-  bkash_number: "01711-247247",
-  nagad_number: "01711-167167",
+  bkash_number: "01352279974",
+  nagad_number: "01352279974",
   rocket_number: "01711-322322",
   delivery_fee_inside_dhaka: 70,
   delivery_fee_outside_dhaka: 130,

@@ -5,8 +5,8 @@
 
 -- 1. STORE SETTINGS (Dynamic bKash/Nagad/Rocket, Delivery Fees & Support)
 INSERT INTO public.store_settings (key, value, category, label, is_public) VALUES
-  ('bkash_number', '01711-247247', 'payment', 'bKash Merchant / Personal Number', true),
-  ('nagad_number', '01711-167167', 'payment', 'Nagad Merchant / Personal Number', true),
+  ('bkash_number', '01352279974', 'payment', 'bKash Merchant / Personal Number', true),
+  ('nagad_number', '01352279974', 'payment', 'Nagad Merchant / Personal Number', true),
   ('rocket_number', '01711-322322', 'payment', 'Rocket DBBL Number', true),
   ('delivery_fee_inside_dhaka', '70', 'delivery', 'Inside Dhaka Delivery Fee (BDT)', true),
   ('delivery_fee_outside_dhaka', '130', 'delivery', 'Outside Dhaka Delivery Fee (BDT)', true),
