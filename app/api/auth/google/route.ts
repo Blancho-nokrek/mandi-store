@@ -5,7 +5,7 @@ const GOOGLE_CLIENT_ID =
   process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim() ||
   "237976145164-fnph1bsmel3jnr32autc0ns3hnsjgqqr.apps.googleusercontent.com";
 
-export const GOOGLE_OAUTH_COOKIE = "mandi_google_oauth_v1";
+const GOOGLE_OAUTH_COOKIE = "mandi_google_oauth_v1";
 
 function sanitizeNext(raw: string | null): string | null {
   if (!raw) return null;
