@@ -139,6 +139,19 @@ export default function AdminProductsPage() {
     void loadData();
   }, [loadData]);
 
+  // Auto-open Add Product modal when navigated via /admin/products?new=1
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("new") === "1") {
+      setEditingProduct(null);
+      setForm(EMPTY_FORM);
+      setSlugTouched(false);
+      setImageUrlInput("");
+      setModalOpen(true);
+    }
+  }, []);
+
   const filteredProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
     return products.filter((p) => {

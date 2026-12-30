@@ -111,7 +111,7 @@ export function Footer() {
             </li>
             <li>
               <Link
-                href="/account?tab=orders"
+                href="/track-order"
                 className="hover:text-sky-primary"
               >
                 Track Your Order

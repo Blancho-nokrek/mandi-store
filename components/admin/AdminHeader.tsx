@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, ExternalLink, ShieldCheck, Crown } from "lucide-react";
+import { Menu, ExternalLink, ShieldCheck, Crown, Plus } from "lucide-react";
 
 const PAGE_TITLES: Array<{ prefix: string; title: string; subtitle: string }> = [
   {
@@ -93,7 +93,15 @@ export function AdminHeader({
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
+      <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        <Link
+          href="/admin/products?new=1"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-sky-primary px-3 py-1.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-sky-dark"
+        >
+          <Plus className="h-3.5 w-3.5" />
+          <span>Add Product</span>
+        </Link>
+
         <Link
           href="/"
           target="_blank"

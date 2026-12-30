@@ -452,6 +452,43 @@ AS $$
   );
 $$;
 
+-- 4.6 Public Order Tracking RPC (matches BOTH order_number AND customer_phone)
+CREATE OR REPLACE FUNCTION public.track_order_public(
+  p_order_number TEXT,
+  p_phone TEXT
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  v_order RECORD;
+  v_items JSONB;
+BEGIN
+  SELECT *
+  INTO v_order
+  FROM public.orders
+  WHERE UPPER(order_number) = UPPER(TRIM(p_order_number))
+    AND customer_phone = TRIM(p_phone)
+  LIMIT 1;
+
+  IF NOT FOUND THEN
+    RETURN NULL;
+  END IF;
+
+  SELECT COALESCE(jsonb_agg(to_jsonb(oi)), '[]'::jsonb)
+  INTO v_items
+  FROM public.order_items oi
+  WHERE oi.order_id = v_order.id;
+
+  RETURN to_jsonb(v_order) || jsonb_build_object('items', v_items);
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION public.track_order_public(TEXT, TEXT) TO anon, authenticated;
+
 -- ============================================================================
 -- 5. ROW LEVEL SECURITY (RLS)
 -- ============================================================================

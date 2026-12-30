@@ -8,6 +8,11 @@ import {
   AlertTriangle,
   ArrowRight,
   Package,
+  Plus,
+  FolderTree,
+  Image as ImageIcon,
+  TicketPercent,
+  Settings,
 } from "lucide-react";
 import {
   createAdminClient,
@@ -202,6 +207,42 @@ export default async function AdminOverviewPage() {
         catalogEmpty={catalogEmpty}
         supabaseProjectRef={supabaseProjectRef}
       />
+
+      {/* Quick Admin Actions Bar */}
+      <div className="mandi-card flex flex-wrap items-center justify-between gap-3 p-4">
+        <div>
+          <p className="text-sm font-bold text-ink-primary">Quick Store Actions</p>
+          <p className="text-xs text-ink-secondary">
+            Add products, verify bKash/Nagad orders, or manage banners &amp; coupons
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href="/admin/products?new=1" className="btn-sky px-3.5 py-2 text-xs">
+            <Plus className="h-4 w-4" />
+            Add New Product
+          </Link>
+          <Link href="/admin/orders" className="btn-sky-outline px-3 py-2 text-xs">
+            <ShoppingCart className="h-3.5 w-3.5" />
+            Orders
+          </Link>
+          <Link href="/admin/categories" className="btn-sky-outline px-3 py-2 text-xs">
+            <FolderTree className="h-3.5 w-3.5" />
+            Categories
+          </Link>
+          <Link href="/admin/banners" className="btn-sky-outline px-3 py-2 text-xs">
+            <ImageIcon className="h-3.5 w-3.5" />
+            Banners
+          </Link>
+          <Link href="/admin/coupons" className="btn-sky-outline px-3 py-2 text-xs">
+            <TicketPercent className="h-3.5 w-3.5" />
+            Coupons
+          </Link>
+          <Link href="/admin/settings" className="btn-sky-outline px-3 py-2 text-xs">
+            <Settings className="h-3.5 w-3.5" />
+            MFS Settings
+          </Link>
+        </div>
+      </div>
 
       {/* KPI Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">

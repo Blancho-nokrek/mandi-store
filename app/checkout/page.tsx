@@ -524,7 +524,12 @@ export default function CheckoutPage() {
               </div>
 
               <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                <Link href="/account?tab=orders" className="btn-sky px-6 py-3">
+                <Link
+                  href={`/track-order?order=${encodeURIComponent(
+                    confirmedOrder.order_number
+                  )}&phone=${encodeURIComponent(confirmedOrder.customer_phone)}`}
+                  className="btn-sky px-6 py-3"
+                >
                   <PackageCheck className="h-4 w-4" />
                   Track My Order
                 </Link>

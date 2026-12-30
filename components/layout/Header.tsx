@@ -307,7 +307,7 @@ export function Header() {
               Flash Sale
             </Link>
             <Link
-              href="/account"
+              href="/track-order"
               className="text-white/90 transition-colors hover:text-white"
             >
               Track Order
@@ -576,6 +576,13 @@ export function Header() {
                 className="rounded-lg px-3 py-2 text-amber-200 hover:bg-white/10"
               >
                 Flash Sale Deals
+              </Link>
+              <Link
+                href="/track-order"
+                onClick={() => setMobileMenuOpen(false)}
+                className="rounded-lg px-3 py-2 hover:bg-white/10"
+              >
+                Track Order
               </Link>
               <Link
                 href="/account?tab=wishlist"
